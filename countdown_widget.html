@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Countdown</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.names { font-size: 15px; font-weight: 500; color: #2c2c2c; letter-spacing: 1px; }
+.label { font-size: 11px; color: #888; letter-spacing: 3px; text-transform: uppercase; }
+.blocks { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.block {
+  background: #fff;
+  border: 1px solid #e8e0d4;
+  border-radius: 10px;
+  padding: 16px 20px;
+  text-align: center;
+  min-width: 76px;
+}
+.num {
+  font-size: 36px;
+  font-weight: 500;
+  color: #2c2c2c;
+  line-height: 1;
+  display: block;
+}
+.unit { font-size: 10px; color: #999; margin-top: 5px; letter-spacing: 2px; }
+.date { font-size: 12px; color: #999; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="names">酒井 誠 & 西島 ほのか</div>
+  <div class="label">wedding countdown</div>
+  <div class="blocks">
+    <div class="block"><span class="num" id="d">—</span><div class="unit">days</div></div>
+    <div class="block"><span class="num" id="h">—</span><div class="unit">hours</div></div>
+    <div class="block"><span class="num" id="m">—</span><div class="unit">min</div></div>
+    <div class="block"><span class="num" id="s">—</span><div class="unit">sec</div></div>
+  </div>
+  <div class="date">2026年7月18日（土）Ristorante ASO</div>
+</div>
+<script>
+function tick(){
+  const diff = new Date('2026-07-18T10:00:00') - new Date();
+  if(diff <= 0){ ['d','h','m','s'].forEach(id=>document.getElementById(id).textContent='0'); return; }
+  document.getElementById('d').textContent = Math.floor(diff/86400000);
+  document.getElementById('h').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+  document.getElementById('m').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+  document.getElementById('s').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+}
+tick(); setInterval(tick,1000);
+</script>
+</body>
+</html>
