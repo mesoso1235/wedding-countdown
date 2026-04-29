@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>酒井 & 西島 Wedding</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f9f6f1;
+  --surface: #ffffff;
+  --surface2: #f4f0ea;
+  --gold: #b8945a;
+  --gold2: #d4b07a;
+  --dark: #1e1c1a;
+  --text: #2c2926;
+  --muted: #8a857e;
+  --border: rgba(184,148,90,0.18);
+  --border2: rgba(184,148,90,0.08);
+  --blush: #c9a09a;
+  --sage: #7a9a7a;
+  --warn: #c07040;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-weight:300;
+  line-height:1.7;
+  min-height:100vh;
+}
+
+/* ── LOADING ── */
+#loading{
+  position:fixed;inset:0;background:var(--dark);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;transition:opacity 0.6s ease;
+}
+#loading.hide{opacity:0;pointer-events:none;}
+.loading-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:300;color:rgba(255,255,255,0.9);
+  letter-spacing:3px;margin-bottom:8px;
+}
+.loading-sub{font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:3px;margin-bottom:32px;}
+.loading-bar-wrap{width:120px;height:1px;background:rgba(255,255,255,0.1);}
+.loading-bar{height:1px;background:var(--gold);width:0;transition:width 1.2s ease;}
+
+/* ── HERO ── */
+.hero{
+  background:var(--dark);
+  padding:52px 48px 44px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  top:-80px;right:-80px;width:360px;height:360px;
+  border-radius:50%;border:1px solid rgba(184,148,90,0.12);
+}
+.hero::after{
+  content:'';position:absolute;
+  bottom:-100px;left:120px;width:260px;height:260px;
+  border-radius:50%;border:1px solid rgba(184,148,90,0.08);
+}
+.hero-eyebrow{
+  font-size:10px;letter-spacing:5px;color:var(--gold2);
+  text-transform:uppercase;margin-bottom:12px;
+}
+.hero-names{
+  font-family:'Cormorant Garamond',serif;
+  font-size:44px;font-weight:300;color:#fff;
+  letter-spacing:2px;line-height:1.1;
+}
+.hero-names em{font-style:italic;color:var(--gold2);}
+.hero-meta{
+  margin-top:10px;font-size:12px;
+  color:rgba(255,255,255,0.35);letter-spacing:1px;
+}
+.hero-countdown{
+  margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;
+}
+.cd-block{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(184,148,90,0.2);
+  border-radius:4px;padding:12px 16px;text-align:center;min-width:72px;
+}
+.cd-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:300;color:var(--gold);
+  line-height:1;display:block;
+}
+.cd-unit{font-size:9px;letter-spacing:3px;color:rgba(255,255,255,0.3);margin-top:3px;}
+
+/* ── NAV ── */
+.nav{
+  display:flex;background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 48px;overflow-x:auto;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 12px rgba(0,0,0,0.04);
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{
+  padding:14px 16px;font-size:11px;letter-spacing:1.8px;
+  color:var(--muted);cursor:pointer;border:none;background:none;
+  font-family:'Noto Sans JP',sans-serif;font-weight:400;
+  border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;
+}
+.nav-btn.active,.nav-btn:hover{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* ── MAIN ── */
+.main{padding:40px 48px;max-width:1100px;margin:0 auto;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── SYNC STATUS ── */
+.sync-bar{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:24px;font-size:11px;color:var(--muted);
+}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);}
+.sync-dot.saving{background:var(--gold);animation:pulse 1s infinite;}
+.sync-dot.error{background:var(--warn);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+/* ── SECTION HEADER ── */
+.sec-head{
+  display:flex;align-items:baseline;gap:14px;
+  margin-bottom:24px;padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:300;letter-spacing:1px;
+}
+.sec-meta{font-size:11px;color:var(--muted);letter-spacing:0.8px;}
+
+/* ── DASHBOARD ── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.dash-wide{grid-column:1/-1;}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:22px;
+}
+.stat-label{font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+.prog-rows{display:flex;flex-direction:column;gap:10px;}
+.prog-row{display:flex;align-items:center;gap:10px;}
+.prog-cat{font-size:11px;color:var(--muted);width:96px;flex-shrink:0;}
+.prog-track{flex:1;height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;background:var(--gold);transition:width 0.6s ease;}
+.prog-pct{font-size:10px;color:var(--muted);width:28px;text-align:right;}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  padding:5px 12px;border-radius:2px;font-size:11px;
+  display:flex;align-items:center;gap:5px;cursor:default;
+}
+.chip.hi{background:#fdf0e8;color:#904020;border:1px solid #f0c8a8;}
+.chip.md{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.chip.dn{background:#eef3ee;color:#3a6a3a;border:1px solid #b8d0b8;text-decoration:line-through;opacity:0.6;}
+.chip-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.chip.hi .chip-dot{background:#904020;}
+.chip.md .chip-dot{background:var(--gold);}
+.chip.dn .chip-dot{background:#3a6a3a;}
+
+/* ── TASKS ── */
+.filter-row{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.fbtn{
+  padding:5px 12px;font-size:10px;letter-spacing:1.2px;
+  border:1px solid var(--border);background:none;
+  color:var(--muted);cursor:pointer;border-radius:2px;
+  font-family:'Noto Sans JP',sans-serif;transition:all 0.15s;
+}
+.fbtn.active,.fbtn:hover{background:var(--gold);color:#fff;border-color:var(--gold);}
+
+.task-list{display:flex;flex-direction:column;gap:0;}
+.task-row{
+  display:grid;
+  grid-template-columns:8px 1fr 90px 80px 70px 100px;
+  gap:0 14px;align-items:center;
+  padding:11px 14px;
+  border-bottom:1px solid var(--border2);
+  background:var(--surface);
+  transition:background 0.1s;
+}
+.task-row:first-child{border-radius:6px 6px 0 0;}
+.task-row:last-child{border-radius:0 0 6px 6px;border-bottom:none;}
+.task-row:hover{background:rgba(184,148,90,0.03);}
+.task-row.done-row{opacity:0.5;}
+.task-name{font-size:12px;font-weight:400;}
+.task-cat{font-size:10px;color:var(--muted);}
+.task-due{font-size:11px;color:var(--muted);white-space:nowrap;}
+.task-who{font-size:10px;padding:2px 8px;background:var(--surface2);border-radius:10px;color:var(--muted);width:fit-content;}
+.prio{width:8px;height:8px;border-radius:50%;}
+.prio.hi{background:#bf5040;}
+.prio.md{background:var(--gold);}
+.prio.lo{background:var(--sage);}
+
+.task-status-sel{
+  font-size:10px;border:1px solid var(--border);
+  background:none;padding:3px 6px;color:var(--text);
+  font-family:'Noto Sans JP',sans-serif;cursor:pointer;
+  border-radius:2px;width:100%;
+}
+
+.thead{
+  display:grid;
+  grid-template-columns:8px 1fr 90px 80px 70px 100px;
+  gap:0 14px;
+  padding:7px 14px;
+  border-bottom:1px solid var(--border);
+}
+.th{font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
+
+/* ── TIMELINE ── */
+.tl{display:flex;flex-direction:column;}
+.tl-row{
+  display:grid;grid-template-columns:72px 12px 1fr;
+  gap:0 14px;align-items:start;padding:3px 0;
+}
+.tl-t{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;color:var(--gold);text-align:right;padding-top:2px;
+}
+.tl-spine{display:flex;flex-direction:column;align-items:center;padding-top:5px;}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.tl-dot.cer{background:var(--blush);width:10px;height:10px;}
+.tl-line{flex:1;width:1px;background:var(--border);min-height:18px;}
+.tl-body{padding-bottom:10px;}
+.tl-ttl{font-size:13px;font-weight:400;}
+.tl-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+
+/* ── GUESTS ── */
+.gsum{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+.gcard{
+  background:var(--surface);border:1px solid var(--border);
+  padding:14px 20px;border-radius:6px;text-align:center;
+}
+.gnum{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);line-height:1;}
+.glbl{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px;}
+
+.guest-list{display:flex;flex-direction:column;gap:0;}
+.guest-row{
+  display:grid;
+  grid-template-columns:1fr 60px 80px 50px 80px 80px 1fr;
+  gap:0 10px;align-items:center;
+  padding:10px 14px;
+  border-bottom:1px solid var(--border2);
+  background:var(--surface);
+}
+.guest-row:first-child{border-radius:6px 6px 0 0;}
+.guest-row:last-child{border-radius:0 0 6px 6px;border-bottom:none;}
+.guest-row:hover{background:rgba(184,148,90,0.03);}
+.guest-thead{
+  display:grid;
+  grid-template-columns:1fr 60px 80px 50px 80px 80px 1fr;
+  gap:0 10px;padding:7px 14px;
+  border-bottom:1px solid var(--border);
+}
+.g-inp{
+  border:none;border-bottom:1px solid var(--border);
+  background:none;font-family:'Noto Sans JP',sans-serif;
+  font-size:12px;width:100%;outline:none;padding:2px 0;
+  color:var(--text);
+}
+.g-sel{
+  font-size:11px;border:1px solid var(--border);
+  background:none;font-family:'Noto Sans JP',sans-serif;
+  width:100%;color:var(--text);border-radius:2px;padding:2px 4px;
+}
+.add-btn{
+  margin-top:14px;padding:9px 20px;background:var(--gold);
+  color:#fff;border:none;cursor:pointer;font-size:11px;
+  letter-spacing:1px;font-family:'Noto Sans JP',sans-serif;
+  border-radius:2px;float:right;transition:background 0.15s;
+}
+.add-btn:hover{background:var(--gold2);}
+
+/* ── RULES ── */
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.rule-card{
+  background:var(--surface);border:1px solid var(--border);
+  padding:22px;border-radius:6px;
+}
+.rule-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:300;
+  margin-bottom:14px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+.rule-item{
+  font-size:12px;padding:5px 0;
+  border-bottom:1px solid var(--border2);
+}
+.rule-item:last-child{border-bottom:none;}
+.rule-item b{color:var(--gold);font-weight:400;}
+.rule-warn{font-size:11px;color:var(--warn);margin-top:6px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:800px){
+  .hero,.nav,.main{padding-left:20px;padding-right:20px;}
+  .hero-names{font-size:30px;}
+  .dash-grid{grid-template-columns:1fr;}
+  .rules-grid{grid-template-columns:1fr;}
+  .task-row,.thead{grid-template-columns:8px 1fr 80px 70px;}
+  .task-due,.task-who{display:none;}
+  .guest-row,.guest-thead{grid-template-columns:1fr 60px 70px 70px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="loading-name">酒井 & 西島</div>
+  <div class="loading-sub">WEDDING DASHBOARD</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="lbar"></div></div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Wedding Dashboard</div>
+  <div class="hero-names">酒井 誠 &amp; <em>西島 ほのか</em></div>
+  <div class="hero-meta">Ristorante ASO &nbsp;·&nbsp; 2026年7月18日（土）&nbsp;·&nbsp; 担当：新井さん &nbsp;·&nbsp; 60名</div>
+  <div class="hero-countdown">
+    <div class="cd-block"><span class="cd-num" id="cd-d">—</span><div class="cd-unit">DAYS</div></div>
+    <div class="cd-block"><span class="cd-num" id="cd-h">—</span><div class="cd-unit">HOURS</div></div>
+    <div class="cd-block"><span class="cd-num" id="cd-m">—</span><div class="cd-unit">MIN</div></div>
+    <div class="cd-block"><span class="cd-num" id="cd-s">—</span><div class="cd-unit">SEC</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="goTo('dashboard',this)">ホーム</button>
+  <button class="nav-btn" onclick="goTo('tasks',this)">タスク</button>
+  <button class="nav-btn" onclick="goTo('timeline',this)">当日の流れ</button>
+  <button class="nav-btn" onclick="goTo('guests',this)">ゲスト</button>
+  <button class="nav-btn" onclick="goTo('rules',this)">規約・メモ</button>
+</div>
+
+<div class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="section active" id="dashboard">
+  <div class="sync-bar">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span id="sync-txt">読み込み中...</span>
+  </div>
+  <div class="dash-grid">
+    <div class="stat-card">
+      <div class="stat-label">タスク完了率</div>
+      <div class="prog-rows" id="prog-rows"></div>
+    </div>
+    <div class="stat-card" style="grid-column:span 2;">
+      <div class="stat-label">今月やること <span id="month-lbl" style="font-size:10px;color:var(--muted);font-weight:300;"></span></div>
+      <div class="chips" id="thismonth"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TASKS ══ -->
+<div class="section" id="tasks">
+  <div class="sync-bar">
+    <div class="sync-dot" id="sync-dot2"></div>
+    <span id="sync-txt2">同期済み</span>
+  </div>
+  <div class="sec-head">
+    <div class="sec-title">タスク一覧</div>
+    <div class="sec-meta" id="task-meta"></div>
+  </div>
+  <div class="filter-row">
+    <button class="fbtn active" onclick="filterTask('all',this)">すべて</button>
+    <button class="fbtn" onclick="filterTask('todo',this)">未着手</button>
+    <button class="fbtn" onclick="filterTask('wip',this)">進行中</button>
+    <button class="fbtn" onclick="filterTask('done',this)">完了</button>
+    <button class="fbtn" onclick="filterTask('招待・ゲスト',this)">招待</button>
+    <button class="fbtn" onclick="filterTask('衣装・美容',this)">衣装</button>
+    <button class="fbtn" onclick="filterTask('映像・音楽',this)">映像・音楽</button>
+    <button class="fbtn" onclick="filterTask('引き出物',this)">引き出物</button>
+    <button class="fbtn" onclick="filterTask('式・披露宴',this)">式・披露宴</button>
+    <button class="fbtn" onclick="filterTask('支払い',this)">支払い</button>
+  </div>
+  <div class="thead">
+    <div class="th"></div>
+    <div class="th">タスク</div>
+    <div class="th">カテゴリ</div>
+    <div class="th">期限</div>
+    <div class="th">担当</div>
+    <div class="th">ステータス</div>
+  </div>
+  <div class="task-list" id="task-list"></div>
+</div>
+
+<!-- ══ TIMELINE ══ -->
+<div class="section" id="timeline">
+  <div class="sec-head">
+    <div class="sec-title">当日の流れ</div>
+    <div class="sec-meta">2026年7月18日（土）</div>
+  </div>
+  <div class="tl" id="tl"></div>
+</div>
+
+<!-- ══ GUESTS ══ -->
+<div class="section" id="guests">
+  <div class="sync-bar">
+    <div class="sync-dot" id="sync-dot3"></div>
+    <span id="sync-txt3">同期済み</span>
+  </div>
+  <div class="sec-head">
+    <div class="sec-title">ゲスト</div>
+    <div class="sec-meta">合計 60名予定</div>
+  </div>
+  <div class="gsum">
+    <div class="gcard"><div class="gnum" id="g-total">0</div><div class="glbl">登録済み</div></div>
+    <div class="gcard"><div class="gnum" id="g-ok">0</div><div class="glbl">出席確認済</div></div>
+    <div class="gcard"><div class="gnum" id="g-pend">0</div><div class="glbl">未確認</div></div>
+    <div class="gcard"><div class="gnum" id="g-marche">0</div><div class="glbl">マルシェ選択済</div></div>
+  </div>
+  <div class="guest-thead">
+    <div class="th">氏名</div>
+    <div class="th">側</div>
+    <div class="th">関係</div>
+    <div class="th">席</div>
+    <div class="th">出席</div>
+    <div class="th">マルシェ</div>
+    <div class="th">備考</div>
+  </div>
+  <div class="guest-list" id="guest-list"></div>
+  <button class="add-btn" onclick="addGuest()">＋ ゲストを追加</button>
+  <div style="clear:both;margin-bottom:40px;"></div>
+</div>
+
+<!-- ══ RULES ══ -->
+<div class="section" id="rules">
+  <div class="sec-head">
+    <div class="sec-title">規約・参照メモ</div>
+    <div class="sec-meta">必要な時に確認</div>
+  </div>
+  <div class="rules-grid">
+    <div class="rule-card">
+      <div class="rule-title">💳 支払いスケジュール</div>
+      <div class="rule-item">お申込金 <b>10万円</b> → <b>✅ 支払済（2025/12/14）</b></div>
+      <div class="rule-item">プロデュース中間金 <b>33万円</b>（2回目打合せ終了2週間以内 or 披露宴1ヶ月前）</div>
+      <div class="rule-item">最終見積残金 → <b>式5日前（7/13）まで</b></div>
+      <div class="rule-item">精算（当日追加分）→ <b>当日</b></div>
+      <div class="rule-item" style="margin-top:6px;">総額目安：<b>約401万円（税込）</b></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">❌ キャンセル規定</div>
+      <div class="rule-item">〜150日前：<b>10万円</b></div>
+      <div class="rule-item">149〜90日前：見積額の<b>20%</b></div>
+      <div class="rule-item">89〜60日前：見積額の<b>30%</b></div>
+      <div class="rule-item">59〜30日前：見積額の<b>40%</b></div>
+      <div class="rule-item">29〜前日：見積額の<b>45%</b></div>
+      <div class="rule-item">当日：見積額の<b>100%</b></div>
+      <div class="rule-warn">キャンセル補償加入済 最大150万円</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">🎬 映像・DVD 提出ルール</div>
+      <div class="rule-item">提出期限：<b>式2週間前（7/4）</b> DVD or Blu-ray</div>
+      <div class="rule-item">オープニング：<b>3分以内</b></div>
+      <div class="rule-item">プロフィール：<b>8分以内</b>（今回は上映なし）</div>
+      <div class="rule-item">エンドロール：<b>5分以内</b></div>
+      <div class="rule-item">サイズ：<b>16:9</b>　テロップ：<b>画面80%以内</b></div>
+      <div class="rule-item">冒頭・末尾に<b>5秒の余白</b>を入れること</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">🎵 音源（CD）提出ルール</div>
+      <div class="rule-item">提出期限：<b>式2週間前（7/4）</b></div>
+      <div class="rule-item">新井さんに手渡し or 音響会社直送</div>
+      <div class="rule-item"><b>レンタル品は使用不可</b> → 原盤CDを用意</div>
+      <div class="rule-item">傷・欠損がある場合は事前に担当へ共有</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">👗 衣装・小物 持込ルール</div>
+      <div class="rule-item">式<b>2日前AM（7/16）</b>までに会場 or サロンへ納品</div>
+      <div class="rule-item">シワになりやすい素材は対応不可</div>
+      <div class="rule-item">返送が必要な場合は<b>返送伝票を添付</b></div>
+      <div class="rule-item">アクセサリー等の貴重品：<b>当日持参</b></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">🎁 引き出物・持込 注意</div>
+      <div class="rule-item">冷凍・冷蔵品・当日持ち出し食品：<b>持込不可</b></div>
+      <div class="rule-item">持込保管・セッティング料：<b>1個300円</b></div>
+      <div class="rule-item">持帰り袋：<b>7/16 AMまで</b>に会場へ納品</div>
+      <div class="rule-item">有料人数の確定：<b>7/8まで</b>に会場へ連絡</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">🌿 式場情報</div>
+      <div class="rule-item">会場：<b>Ristorante ASO（ひらまつ）</b></div>
+      <div class="rule-item">住所：恵比寿ガーデンプレイスタワー</div>
+      <div class="rule-item">TEL：<b>03-5793-8858</b></div>
+      <div class="rule-item">担当：<b>新井さん</b></div>
+      <div class="rule-item">ASOオープン：<b>7:00〜</b></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">🍽 料飲参考価格</div>
+      <div class="rule-item">コースA：<b>¥16,000</b>（税込17,600）</div>
+      <div class="rule-item">コースB：<b>¥19,000</b>（税込20,900）</div>
+      <div class="rule-item">コースC：<b>¥22,500</b>（税込24,750）</div>
+      <div class="rule-item">ウェルカムドリンク：<b>1,500円/人</b></div>
+      <div class="rule-item">パーティドリンク：<b>4,200円/人</b></div>
+      <div class="rule-item">デザートビュッフェ：<b>1,500円/人</b></div>
+      <div class="rule-item">会場使用料：<b>350,000円（税込385,000）</b></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const DEFAULT_TASKS = [
+  {id:1,cat:'支払い',name:'プロデュース中間金 33万円 支払い',due:'2026-06-18',who:'2人',st:'todo',pri:'hi'},
+  {id:2,cat:'支払い',name:'最終見積残金 支払い（7/13まで）',due:'2026-07-13',who:'2人',st:'todo',pri:'hi'},
+  {id:3,cat:'支払い',name:'当日精算（追加分）',due:'2026-07-18',who:'2人',st:'todo',pri:'md'},
+  {id:4,cat:'招待・ゲスト',name:'ゲストリスト 最終確定',due:'2026-04-15',who:'2人',st:'todo',pri:'hi'},
+  {id:5,cat:'招待・ゲスト',name:'WEB招待状 作成・送付',due:'2026-04-30',who:'2人',st:'todo',pri:'hi'},
+  {id:6,cat:'招待・ゲスト',name:'出席・欠席 回答締切',due:'2026-05-31',who:'2人',st:'todo',pri:'hi'},
+  {id:7,cat:'招待・ゲスト',name:'席次 決定',due:'2026-06-20',who:'2人',st:'todo',pri:'md'},
+  {id:8,cat:'招待・ゲスト',name:'有料人数 確定・会場報告（7/8）',due:'2026-07-08',who:'2人',st:'todo',pri:'hi'},
+  {id:9,cat:'引き出物',name:'引き出物マルシェ 商品ラインナップ決定',due:'2026-04-30',who:'2人',st:'todo',pri:'hi'},
+  {id:10,cat:'引き出物',name:'引き出物マルシェ ゲスト案内方法決定',due:'2026-05-15',who:'2人',st:'todo',pri:'md'},
+  {id:11,cat:'引き出物',name:'引き出物マルシェ ゲスト選択締切設定',due:'2026-06-30',who:'2人',st:'todo',pri:'md'},
+  {id:12,cat:'引き出物',name:'持帰り袋 手配（7/16 AMまで）',due:'2026-07-16',who:'2人',st:'todo',pri:'hi'},
+  {id:13,cat:'引き出物',name:'プチギフト 検討・手配',due:'2026-06-30',who:'2人',st:'todo',pri:'md'},
+  {id:14,cat:'映像・音楽',name:'BGM 選曲（入場・退場・歓談・ケーキ入刀等）',due:'2026-05-15',who:'2人',st:'todo',pri:'md'},
+  {id:15,cat:'映像・音楽',name:'オープニングムービー 制作（3分以内）',due:'2026-06-15',who:'2人',st:'todo',pri:'md'},
+  {id:16,cat:'映像・音楽',name:'エンドロール 制作（5分以内）',due:'2026-06-30',who:'ほのか',st:'todo',pri:'md'},
+  {id:17,cat:'映像・音楽',name:'映像DVD 担当へ提出（7/4）',due:'2026-07-04',who:'2人',st:'todo',pri:'hi'},
+  {id:18,cat:'映像・音楽',name:'音源CD 担当へ提出（7/4）',due:'2026-07-04',who:'2人',st:'todo',pri:'hi'},
+  {id:19,cat:'映像・音楽',name:'誓いの言葉 作成',due:'2026-06-30',who:'誠',st:'todo',pri:'hi'},
+  {id:20,cat:'衣装・美容',name:'新婦 ドレス決定',due:'2026-04-30',who:'ほのか',st:'todo',pri:'hi'},
+  {id:21,cat:'衣装・美容',name:'新郎 衣装決定',due:'2026-04-30',who:'誠',st:'todo',pri:'hi'},
+  {id:22,cat:'衣装・美容',name:'ブーケ・ブートニア 打合せ',due:'2026-05-15',who:'ほのか',st:'todo',pri:'md'},
+  {id:23,cat:'衣装・美容',name:'衣装 会場・サロンへ納品（7/16 AM）',due:'2026-07-16',who:'ほのか',st:'todo',pri:'hi'},
+  {id:24,cat:'衣装・美容',name:'アクセサリー・貴重品 当日持参リスト作成',due:'2026-07-10',who:'ほのか',st:'todo',pri:'md'},
+  {id:25,cat:'式・披露宴',name:'司会者 決定・依頼',due:'2026-04-15',who:'2人',st:'todo',pri:'hi'},
+  {id:26,cat:'式・披露宴',name:'乾杯挨拶者 依頼（山本一成様）',due:'2026-04-15',who:'誠',st:'todo',pri:'hi'},
+  {id:27,cat:'式・披露宴',name:'ご来賓祝辞 依頼（久城直様 他）',due:'2026-04-20',who:'2人',st:'todo',pri:'hi'},
+  {id:28,cat:'式・披露宴',name:'余興 依頼（2〜3組）',due:'2026-04-30',who:'2人',st:'todo',pri:'md'},
+  {id:29,cat:'式・披露宴',name:'エルヴァージュBOX 中身の準備',due:'2026-06-30',who:'2人',st:'todo',pri:'md'},
+  {id:30,cat:'式・披露宴',name:'感謝の手紙（新婦→両親）作成',due:'2026-06-30',who:'ほのか',st:'todo',pri:'md'},
+  {id:31,cat:'式・披露宴',name:'花束・記念品 手配（両家両親へ）',due:'2026-06-30',who:'2人',st:'todo',pri:'md'},
+  {id:32,cat:'式・披露宴',name:'お車代 準備（必要な方へ）',due:'2026-07-10',who:'2人',st:'todo',pri:'md'},
+  {id:33,cat:'式・披露宴',name:'2次会 会場・内容 検討',due:'2026-05-31',who:'2人',st:'todo',pri:'lo'},
+  {id:34,cat:'式・披露宴',name:'最終打合せ（3回目）',due:'2026-06-25',who:'2人',st:'todo',pri:'hi'},
+  {id:35,cat:'式・披露宴',name:'ONE-Wシステム 最終確認',due:'2026-07-08',who:'2人',st:'todo',pri:'hi'},
+  {id:36,cat:'式・披露宴',name:'式リハーサル 参加（7/17）',due:'2026-07-17',who:'2人',st:'todo',pri:'hi'},
+];
+
+const TL = [
+  {t:'7:00〜',ttl:'ASOオープン・お仕度開始（2階個室）',sub:'ASOのお仕度は7時以降',cer:false},
+  {t:'9:00',ttl:'スナップ撮影開始',sub:'記念写真撮影なし',cer:false},
+  {t:'9:15',ttl:'受付開始',sub:'受付担当者4名・お車代あり',cer:false},
+  {t:'9:30',ttl:'挙式リハーサル開始〈サロン〉',sub:'両家親御様参加・立会人各2名',cer:false},
+  {t:'9:45',ttl:'親族紹介〈ガーデン〉',sub:'両家代表者よりご紹介',cer:false},
+  {t:'10:00',ttl:'人前式 開式',sub:'正面窓OPEN・入場',cer:true},
+  {t:'〜',ttl:'お子様入場・新婦入場（お母様から）',sub:'ブーケセレモニーあり',cer:true},
+  {t:'〜',ttl:'誓いの言葉 → 指輪の交換',sub:'',cer:true},
+  {t:'〜',ttl:'ベールアップ → 誓いのキス → 指輪披露',sub:'結婚証明書署名 → エルヴァージュBOXセレモニー',cer:true},
+  {t:'〜',ttl:'結婚成立宣言 → 承認の拍手',sub:'',cer:true},
+  {t:'10:20',ttl:'挙式終了 → 中庭にて集合スナップ',sub:'バブルシャワーあり',cer:true},
+  {t:'10:30',ttl:'親族集合写真撮影〈ガーデン〉',sub:'',cer:false},
+  {t:'10:45',ttl:'ご来賓を会場へご案内〈サロン〉',sub:'ご祝儀は金庫にて保管',cer:false},
+  {t:'11:00',ttl:'披露宴 開宴',sub:'司会者より挨拶・オープニングムービーなし',cer:true},
+  {t:'11:10',ttl:'ご来賓祝辞（新郎側・新婦側）',sub:'久城直 様 他',cer:false},
+  {t:'11:20',ttl:'乾杯',sub:'山本一成 様',cer:false},
+  {t:'11:25',ttl:'歓談・メニュー紹介（支配人より）',sub:'',cer:false},
+  {t:'11:55',ttl:'祝辞・余興（約20分・2〜3組）',sub:'',cer:false},
+  {t:'12:15',ttl:'新婦中座（衣装チェンジ）/ 新郎中座（小物チェンジ）',sub:'プロフィールムービーなし',cer:false},
+  {t:'12:45',ttl:'再入場 カーテンオープン',sub:'ウェディングケーキ入刀・ファーストバイトあり',cer:true},
+  {t:'〜',ttl:'ガーデンにてデザートビュッフェ',sub:'',cer:false},
+  {t:'13:15',ttl:'祝電披露 / 新婦より感謝の手紙',sub:'祝電中に親御様は扉前へ整列',cer:false},
+  {t:'〜',ttl:'花束・記念品 贈呈 / 両家代表ご挨拶',sub:'',cer:false},
+  {t:'13:30',ttl:'閉宴・新郎新婦退場',sub:'エンドロールあり・ガーデンにてお見送り（新郎新婦のみ）',cer:true},
+  {t:'14:00',ttl:'お着替え・精算',sub:'お預かり物ご返却（当日 or 後日搬出）',cer:false},
+  {t:'14:30',ttl:'全員ご退出',sub:'荷物は翌木曜日午前中までに引き取り',cer:false},
+];
+
+const CATS = ['招待・ゲスト','衣装・美容','映像・音楽','引き出物','式・披露宴','支払い'];
+const STORAGE_KEY = 'wedding-sakai-nishijima-2026';
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let tasks = [];
+let guests = [];
+let saveTimer = null;
+
+// ═══════════════════════════════════════════
+// STORAGE（Claude persistent storage API）
+// ═══════════════════════════════════════════
+function setSyncStatus(dots, txt, state) {
+  ['sync-dot','sync-dot2','sync-dot3'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.className='sync-dot'; if(state) el.classList.add(state); }
+  });
+  ['sync-txt','sync-txt2','sync-txt3'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = txt;
+  });
+}
+
+async function loadFromStorage() {
+  setSyncStatus(null,'読み込み中...','saving');
+  try {
+    const result = await window.storage.get(STORAGE_KEY, true);
+    const data = JSON.parse(result.value);
+    tasks = data.tasks || DEFAULT_TASKS;
+    guests = data.guests || [];
+    setSyncStatus(null,'同期済み ✓','');
+  } catch(e) {
+    tasks = DEFAULT_TASKS;
+    guests = [];
+    setSyncStatus(null,'初回起動 — データを保存します','');
+    await saveToStorage();
+  }
+  renderAll();
+  hideLoading();
+}
+
+async function saveToStorage() {
+  setSyncStatus(null,'保存中...','saving');
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify({tasks, guests}), true);
+    const now = new Date();
+    const t = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+    setSyncStatus(null,`同期済み ✓ ${t}`,'');
+  } catch(e) {
+    setSyncStatus(null,'保存に失敗しました','error');
+  }
+}
+
+function scheduleSave() {
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToStorage, 800);
+}
+
+// ═══════════════════════════════════════════
+// COUNTDOWN
+// ═══════════════════════════════════════════
+function tick() {
+  const diff = new Date('2026-07-18T10:00:00') - new Date();
+  if(diff <= 0){ ['cd-d','cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id).textContent='0'); return; }
+  document.getElementById('cd-d').textContent = Math.floor(diff/86400000);
+  document.getElementById('cd-h').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+}
+
+// ═══════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════
+function renderAll() {
+  renderProgress();
+  renderThisMonth();
+  renderTasks('all');
+  renderTl();
+  renderGuests();
+  updateGuestCount();
+}
+
+// ═══════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════
+function renderProgress() {
+  document.getElementById('prog-rows').innerHTML = CATS.map(cat => {
+    const all = tasks.filter(t=>t.cat===cat);
+    const done = all.filter(t=>t.st==='done').length;
+    const pct = all.length ? Math.round(done/all.length*100) : 0;
+    return `<div class="prog-row">
+      <span class="prog-cat">${cat}</span>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <span class="prog-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// THIS MONTH
+// ═══════════════════════════════════════════
+function renderThisMonth() {
+  const now = new Date(), y=now.getFullYear(), m=now.getMonth()+1;
+  document.getElementById('month-lbl').textContent = `— ${y}年${m}月`;
+  let show = tasks.filter(t => {
+    const d=new Date(t.due);
+    return d.getFullYear()===y && d.getMonth()+1===m && t.st!=='done';
+  });
+  if(!show.length) {
+    show = tasks.filter(t => {
+      const diff=(new Date(t.due)-now)/86400000;
+      return diff>=0 && diff<=60 && t.st!=='done';
+    }).slice(0,10);
+  }
+  const wrap = document.getElementById('thismonth');
+  if(!show.length){ wrap.innerHTML='<span style="font-size:12px;color:var(--muted);">今月のタスクはありません 🎉</span>'; return; }
+  wrap.innerHTML = show.map(t => {
+    const cls = t.st==='done'?'dn': t.pri==='hi'?'hi':'md';
+    return `<span class="chip ${cls}"><span class="chip-dot"></span>${t.name}</span>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// TASKS
+// ═══════════════════════════════════════════
+let currentFilter = 'all';
+
+function renderTasks(filter) {
+  currentFilter = filter;
+  let list = [...tasks];
+  if(filter==='todo') list=list.filter(t=>t.st==='todo');
+  else if(filter==='wip') list=list.filter(t=>t.st==='wip');
+  else if(filter==='done') list=list.filter(t=>t.st==='done');
+  else if(filter!=='all') list=list.filter(t=>t.cat===filter);
+  document.getElementById('task-meta').textContent = list.length+' 件';
+  document.getElementById('task-list').innerHTML = list.map(t => `
+    <div class="task-row${t.st==='done'?' done-row':''}">
+      <div class="prio ${t.pri}" title="${{hi:'高',md:'中',lo:'低'}[t.pri]}"></div>
+      <div>
+        <div class="task-name">${t.name}</div>
+        <div class="task-cat">${t.cat}</div>
+      </div>
+      <div class="task-due">${t.due}</div>
+      <div><span class="task-who">${t.who}</span></div>
+      <div></div>
+      <div>
+        <select class="task-status-sel" onchange="setTaskStatus(${t.id},this.value)">
+          <option value="todo" ${t.st==='todo'?'selected':''}>未着手</option>
+          <option value="wip"  ${t.st==='wip' ?'selected':''}>進行中</option>
+          <option value="done" ${t.st==='done'?'selected':''}>完了 ✓</option>
+        </select>
+      </div>
+    </div>`).join('');
+}
+
+function setTaskStatus(id, val) {
+  const t = tasks.find(t=>t.id===id);
+  if(t){ t.st=val; renderTasks(currentFilter); renderProgress(); renderThisMonth(); scheduleSave(); }
+}
+
+function filterTask(f, btn) {
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks(f);
+}
+
+// ═══════════════════════════════════════════
+// TIMELINE
+// ═══════════════════════════════════════════
+function renderTl() {
+  document.getElementById('tl').innerHTML = TL.map((item,i) => `
+    <div class="tl-row">
+      <div class="tl-t">${item.t}</div>
+      <div class="tl-spine">
+        <div class="tl-dot${item.cer?' cer':''}"></div>
+        ${i<TL.length-1?'<div class="tl-line"></div>':''}
+      </div>
+      <div class="tl-body">
+        <div class="tl-ttl">${item.ttl}</div>
+        ${item.sub?`<div class="tl-sub">${item.sub}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// GUESTS
+// ═══════════════════════════════════════════
+function renderGuests() {
+  if(!guests.length){
+    document.getElementById('guest-list').innerHTML =
+      `<div style="text-align:center;padding:32px;color:var(--muted);font-size:12px;letter-spacing:1px;">
+        ＋ ゲストを追加してください
+      </div>`;
+    return;
+  }
+  document.getElementById('guest-list').innerHTML = guests.map((g,i) => `
+    <div class="guest-row">
+      <input class="g-inp" value="${g.name||''}" placeholder="氏名"
+        onchange="updateGuest(${i},'name',this.value)">
+      <select class="g-sel" onchange="updateGuest(${i},'side',this.value)">
+        <option ${g.side==='新郎側'?'selected':''}>新郎側</option>
+        <option ${g.side==='新婦側'?'selected':''}>新婦側</option>
+      </select>
+      <input class="g-inp" value="${g.rel||''}" placeholder="友人/親族"
+        onchange="updateGuest(${i},'rel',this.value)">
+      <input class="g-inp" value="${g.seat||''}" placeholder="席"
+        onchange="updateGuest(${i},'seat',this.value)" style="width:100%">
+      <select class="g-sel" onchange="updateGuest(${i},'attend',this.value)">
+        <option ${g.attend==='未確認'?'selected':''}>未確認</option>
+        <option ${g.attend==='出席'?'selected':''}>出席</option>
+        <option ${g.attend==='欠席'?'selected':''}>欠席</option>
+      </select>
+      <select class="g-sel" onchange="updateGuest(${i},'marche',this.value)">
+        <option ${g.marche==='未選択'?'selected':''}>未選択</option>
+        <option ${g.marche==='選択済'?'selected':''}>選択済</option>
+      </select>
+      <input class="g-inp" value="${g.note||''}" placeholder="備考"
+        onchange="updateGuest(${i},'note',this.value)">
+    </div>`).join('');
+}
+
+function addGuest() {
+  guests.push({name:'',side:'新郎側',rel:'',seat:'',attend:'未確認',marche:'未選択',note:''});
+  renderGuests();
+  updateGuestCount();
+  scheduleSave();
+}
+
+function updateGuest(i, key, val) {
+  if(guests[i]){ guests[i][key]=val; updateGuestCount(); scheduleSave(); }
+}
+
+function updateGuestCount() {
+  const reg = guests.length;
+  const ok = guests.filter(g=>g.attend==='出席').length;
+  const pend = guests.filter(g=>g.attend==='未確認').length;
+  const marche = guests.filter(g=>g.marche==='選択済').length;
+  document.getElementById('g-total').textContent = reg;
+  document.getElementById('g-ok').textContent = ok;
+  document.getElementById('g-pend').textContent = pend;
+  document.getElementById('g-marche').textContent = marche;
+}
+
+// ═══════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════
+function goTo(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// LOADING
+// ═══════════════════════════════════════════
+function hideLoading() {
+  const el = document.getElementById('loading');
+  el.classList.add('hide');
+  setTimeout(()=>el.style.display='none', 700);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+tick();
+setInterval(tick, 1000);
+
+// アニメーション
+setTimeout(()=>{ document.getElementById('lbar').style.width='100%'; }, 100);
+
+// ストレージからロード
+if(window.storage) {
+  loadFromStorage();
+} else {
+  // storage APIがない環境ではデフォルトデータで起動
+  tasks = DEFAULT_TASKS;
+  guests = [];
+  renderAll();
+  hideLoading();
+  setSyncStatus(null,'ローカルモード（同期なし）','error');
+}
+</script>
+</body>
+</html>
